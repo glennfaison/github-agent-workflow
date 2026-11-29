@@ -15,14 +15,14 @@
 //   - nothing repository-specific has leaked into skills/, scripts/ or tests/
 //   - every section a skill cites ("**Trust** in the protocol", "its **X** section") exists
 //   - the protocol's Defaults table names exactly the skills that list each input
-//   - every promoted skill has a valid `## Contract` (scripts/contracts.mjs), except those in
+//   - every skill has a valid `## Contract` (scripts/contracts.mjs), except those in
 //     CONTRACT_PENDING: its params are its Inputs table, its results are a closed set, its effects are
 //     listed by scope, and the prose no longer carries Eligibility, Outputs, Result or Never sections of
-//     its own. Reference skills say `kind: reference` and are exempt from the rest, except that they too
-//     open with `## Contract` and keep no folded section. The contract is the first section of every
-//     skill, every skill that runs has a `## Process` section, and every pipeline skill lists `runner` and
-//     `unattended`. A skill that another
-//     skill calls must have one, and a utility skill's `used_by` must list its callers
+//     its own. The section schema is checked for every skill; reference skills say `kind: reference`
+//     and are exempt from runtime contract fields. Every skill opens with `## Contract` and has one
+//     `## Inputs`; runnable skills begin `Contract`, `Inputs`, `Process`, then may add skill-specific
+//     sections. Pipeline skills list `runner` and `unattended`. A skill that another skill calls must
+//     have a contract, and a utility skill's `used_by` must list its callers
 //   - each skill's purity class (pure, claimed, writes elsewhere) is printed
 // Package-wide:
 //   - .claude-plugin/plugin.json lists exactly the promoted skills
@@ -237,7 +237,7 @@ if (protocol) {
     if (!documented.has(k)) err(`${protocol.rel}/SKILL.md`, `Defaults table is missing \`${k}\`, which scripts/lib.sh sets`);
   }
 
-  for (const s of skills.filter((x) => x.promoted)) {
+  for (const s of skills) {
     const section = inputSection(s.body);
     if (section === null) {
       err(s.rel, "has no '## Inputs' section; every skill names its inputs and their defaults there");
@@ -303,12 +303,10 @@ if (protocol) {
 // ---- contracts ---------------------------------------------------------------------------------
 let contracts = new Map();
 {
-  const withInputs = skills
-    .filter((x) => x.promoted)
-    .map((x) => ({
-      ...x,
-      inputKeys: [...(inputSection(x.body) ?? "").matchAll(/^\|\s*`([a-z][a-z0-9_]*)`\s*\|/gm)].map((m) => m[1]),
-    }));
+  const withInputs = skills.map((x) => ({
+    ...x,
+    inputKeys: [...(inputSection(x.body) ?? "").matchAll(/^\|\s*`([a-z][a-z0-9_]*)`\s*\|/gm)].map((m) => m[1]),
+  }));
   const result = checkContracts(withInputs, byName, external, { pending: CONTRACT_PENDING });
   for (const e of result.errors) errors.push(e);
   contracts = result.contracts;
