@@ -161,9 +161,9 @@ test("resultHead and headings", () => {
   assert.deepEqual(headings("## A\n### b\n## `C`\n"), ["A", "C"]);
 });
 
-test("runnable skills use the Contract, Inputs, Process skeleton before extensions", () => {
+test("every skill uses exactly the Contract, Inputs, Process level-two headings", () => {
   const misplaced = item().body.replace("## Inputs", "## Extra\n\nMore detail.\n\n## Inputs");
-  assert.ok(run([{ ...item(), body: misplaced }]).some((e) => /first three sections must be/.test(e)));
+  assert.ok(run([{ ...item(), body: misplaced }]).some((e) => /top-level sections must be exactly/.test(e)));
 
   const duplicateInputs = item().body.replace("## Inputs", "## Inputs\n\nDuplicate.\n\n## Inputs");
   assert.ok(run([{ ...item(), body: duplicateInputs }]).some((e) => /more than one `## Inputs`/.test(e)));
@@ -171,7 +171,9 @@ test("runnable skills use the Contract, Inputs, Process skeleton before extensio
   const duplicate = item().body.replace("## Process", "## Process\n\nAgain.\n\n## Process");
   assert.ok(run([{ ...item(), body: duplicate }]).some((e) => /more than one `## Process`/.test(e)));
 
-  assert.deepEqual(run([item(ITEM, "## Extra\n\nMore detail.\n")]), []);
+  const extraSection = item().body + "\n## Extra\n\nMore detail.\n";
+  assert.ok(run([{ ...item(), body: extraSection }]).some((e) => /top-level sections must be exactly/.test(e)));
+  assert.deepEqual(run([item(ITEM, "### Extra\n\nMore detail.\n")]), []);
 });
 
 // ---- utility and reference skills (ADR 0013) -----------------------------------------------------
@@ -265,7 +267,7 @@ test("a reference skill needs no params, results or scenarios, whatever its Inpu
   const invokedReference = { ...skill("runner-prompts", REFERENCE, "", []), userInvoked: true };
   assert.deepEqual(run([invokedReference]), []);
   invokedReference.body = invokedReference.body.replace(PROCESS, "");
-  assert.ok(run([invokedReference]).some((e) => /first three sections must be/.test(e)));
+  assert.ok(run([invokedReference]).some((e) => /top-level sections must be exactly/.test(e)));
 });
 
 test("a reference skill may not carry the prose sections a contract replaces either", () => {
@@ -290,8 +292,8 @@ test("the contract is the first section, in every kind of skill", () => {
 test("a skill that runs has a `## Process` section, named exactly that", () => {
   const renamed = (s) => ({ ...s, body: s.body.replace("## Process", "## Workflow") });
   const errs = run([renamed(item())]);
-  assert.ok(errs.some((e) => /has no `## Process` section/.test(e)));
-  assert.deepEqual(run([skill("the-guide", REFERENCE, "", [])]), [], "a reference skill is never run, so it has no Process");
+  assert.ok(errs.some((e) => /top-level sections must be exactly/.test(e)));
+  assert.deepEqual(run([skill("the-guide", REFERENCE, "", [])]), [], "reference skills use the same section skeleton");
 });
 
 test("every pipeline skill lists runner and unattended, and a utility skill need not", () => {

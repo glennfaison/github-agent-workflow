@@ -62,7 +62,7 @@ terminates: "A single round. The frontier is asked once, and the skill stops."
 3. **Ask the whole frontier in one round.** Number each question and give your recommended answer. A question that depends on another question still open belongs to a later round, so leave it out and say that later questions exist.
 4. **Stop.** Do not act on the open decisions, and do not assume their answers. Return the round, the decisions that wait on it, and what you looked up instead of asking.
 
-## Format
+### Format
 
 ```
 ❓ **Q1** - **<question title>**: <question body, possibly several paragraphs, including multiple choices>

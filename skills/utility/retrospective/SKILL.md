@@ -71,7 +71,7 @@ terminates: "A single pass over the log issues whose windows overlap the last `d
 4. **Rank suggestions.** Prefer high-frequency, high-impact, actionable items. A good suggestion names the skill or doc to change, what to change, and why (with a short evidence quote or count from the logs). Cap at `$max_suggestions`.
 5. **Report.** Do not file issues or edit files unless the caller explicitly asks in free text after the report. Output only the report below. If no entry is left after steps 1 and 2, report `Entries considered: 0`, say in the Summary that nothing was found, and leave the other sections empty.
 
-## Report
+### Report
 
 ```markdown
 # Retrospective (last $days days)

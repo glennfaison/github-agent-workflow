@@ -90,7 +90,7 @@ terminates: "One pass. Bounded by explore_batch and a deferred list of at most 2
 7. **File (or dry-run).** Call `file-github-issues` once with the ranked candidates, best first, and `limit=$explore_batch`. Give it this run's `dry_run`, `unattended` and `run_id` too. Only `filed #N` counts toward the cap, so it stops filing at the limit and returns `deferred: over limit` for the rest. Put those on the deferred list.
 8. **Log.** One comment on the current log issue. Include filed, commented, dropped, and **Deferred candidates** (at most 20, each with a one-line impact × confidence score). Any preflight degradation belongs under **Problems** with a `degraded:` or `repo-state:` tag.
 
-## Log format (minimum)
+### Log format (minimum)
 
 Start with the required YAML header from `agent-workflow-protocol/references/log.md`, then prose:
 

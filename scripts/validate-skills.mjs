@@ -18,11 +18,11 @@
 //   - every skill has a valid `## Contract` (scripts/contracts.mjs), except those in
 //     CONTRACT_PENDING: its params are its Inputs table, its results are a closed set, its effects are
 //     listed by scope, and the prose no longer carries Eligibility, Outputs, Result or Never sections of
-//     its own. The section schema is checked for every skill; reference skills say `kind: reference`
-//     and are exempt from runtime contract fields. Every skill opens with `## Contract` and has one
-//     `## Inputs`; runnable skills begin `Contract`, `Inputs`, `Process`, then may add skill-specific
-//     sections. Pipeline skills list `runner` and `unattended`. A skill that another skill calls must
-//     have a contract, and a utility skill's `used_by` must list its callers
+//     its own. Every skill has exactly three level-two sections: `Contract`, `Inputs`, and `Process`,
+//     in that order. Additional content uses level-three headings. Reference skills say
+//     `kind: reference` and are exempt from runtime contract fields. Pipeline skills list `runner`
+//     and `unattended`. A skill that another skill calls must have a contract, and a utility skill's
+//     `used_by` must list its callers
 //   - each skill's purity class (pure, claimed, writes elsewhere) is printed
 // Package-wide:
 //   - .claude-plugin/plugin.json lists exactly the promoted skills
