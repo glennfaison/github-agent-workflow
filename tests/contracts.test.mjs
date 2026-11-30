@@ -161,6 +161,21 @@ test("resultHead and headings", () => {
   assert.deepEqual(headings("## A\n### b\n## `C`\n"), ["A", "C"]);
 });
 
+test("every skill uses exactly the Contract, Inputs, Process level-two headings", () => {
+  const misplaced = item().body.replace("## Inputs", "## Extra\n\nMore detail.\n\n## Inputs");
+  assert.ok(run([{ ...item(), body: misplaced }]).some((e) => /top-level sections must be exactly/.test(e)));
+
+  const duplicateInputs = item().body.replace("## Inputs", "## Inputs\n\nDuplicate.\n\n## Inputs");
+  assert.ok(run([{ ...item(), body: duplicateInputs }]).some((e) => /more than one `## Inputs`/.test(e)));
+
+  const duplicate = item().body.replace("## Process", "## Process\n\nAgain.\n\n## Process");
+  assert.ok(run([{ ...item(), body: duplicate }]).some((e) => /more than one `## Process`/.test(e)));
+
+  const extraSection = item().body + "\n## Extra\n\nMore detail.\n";
+  assert.ok(run([{ ...item(), body: extraSection }]).some((e) => /top-level sections must be exactly/.test(e)));
+  assert.deepEqual(run([item(ITEM, "### Extra\n\nMore detail.\n")]), []);
+});
+
 // ---- utility and reference skills (ADR 0013) -----------------------------------------------------
 
 const UTIL = `kind: utility
@@ -244,7 +259,15 @@ test("a reference skill says `kind: reference` and nothing else", () => {
 });
 
 test("a reference skill needs no params, results or scenarios, whatever its Inputs table lists", () => {
-  assert.deepEqual(run([skill("the-guide", REFERENCE, "## Process\n\nRead it.\n", ["issue", "runner"])]), []);
+  assert.deepEqual(run([skill("the-guide", REFERENCE, "", ["issue", "runner"])]), []);
+  const noInputs = skill("the-guide", REFERENCE, "## Process\n\nRead it.\n", []);
+  noInputs.body = noInputs.body.replace(INPUTS, "");
+  assert.ok(run([noInputs]).some((e) => /must have exactly one `## Inputs`/.test(e)));
+
+  const invokedReference = { ...skill("runner-prompts", REFERENCE, "", []), userInvoked: true };
+  assert.deepEqual(run([invokedReference]), []);
+  invokedReference.body = invokedReference.body.replace(PROCESS, "");
+  assert.ok(run([invokedReference]).some((e) => /top-level sections must be exactly/.test(e)));
 });
 
 test("a reference skill may not carry the prose sections a contract replaces either", () => {
@@ -269,8 +292,8 @@ test("the contract is the first section, in every kind of skill", () => {
 test("a skill that runs has a `## Process` section, named exactly that", () => {
   const renamed = (s) => ({ ...s, body: s.body.replace("## Process", "## Workflow") });
   const errs = run([renamed(item())]);
-  assert.ok(errs.some((e) => /has no `## Process` section/.test(e)));
-  assert.deepEqual(run([skill("the-guide", REFERENCE, "", [])]), [], "a reference skill is never run, so it has no Process");
+  assert.ok(errs.some((e) => /top-level sections must be exactly/.test(e)));
+  assert.deepEqual(run([skill("the-guide", REFERENCE, "", [])]), [], "reference skills use the same section skeleton");
 });
 
 test("every pipeline skill lists runner and unattended, and a utility skill need not", () => {

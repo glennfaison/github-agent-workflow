@@ -136,7 +136,7 @@ terminates: "shepherd_attempts N reaching max_shepherd_attempts, or failures N r
 6. **Hand off.** Post the "ready" handoff on the PR, as `references/handoff.md` describes (changes, decisions, risks, verification, reviewer focus). The comment must end with `<!-- agent:handoff kind=ready sha=<head SHA> -->`. Then in one command: `gh pr edit N --remove-label agent:needs-work --add-label agent:ready-for-review`.
 7. **Release.** `release N pr agent:in-progress`.
 
-## Reading the check state
+### Reading the check state
 
 Read the checks like this (ignore the command's exit code, which is non-zero while checks run):
 

@@ -101,7 +101,7 @@ behaviour. It merges nothing and changes no labels.
    missing, checks or reviews are pending, or the PR is still a draft. Do not
    turn uncertainty into a pass.
 
-## Report
+### Report
 
 ```text
 Verdict: PASS | BLOCK | HOLD

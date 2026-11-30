@@ -168,10 +168,19 @@ export function checkContracts(skills, byName, external = new Set(), { pending =
 
     for (const k of Object.keys(c)) if (!ALLOWED.has(k)) err(`unknown key \`${k}\``);
     if (!KINDS.includes(c.kind)) { err(`kind must be one of ${KINDS.join(", ")}`); continue; }
-    // The shape every skill shares, reference skills included: the contract comes first, and the prose
-    // keeps no second copy of what the contract says.
+    // The section skeleton is strict, while skill-specific content remains readable Markdown.
     const heads = headings(s.body);
-    if (heads[0] !== "Contract") err(`\`## Contract\` must be the first section, but \`## ${heads[0]}\` comes first`);
+    if (heads[0] !== "Contract") {
+      err(heads[0]
+        ? `\`## Contract\` must be the first section, but \`## ${heads[0]}\` comes first`
+        : "has no Markdown sections");
+    }
+    const duplicates = heads.filter((h, i) => heads.indexOf(h) !== i);
+    for (const h of new Set(duplicates)) err(`has more than one \`## ${h}\` section`);
+    if (heads.filter((h) => h === "Inputs").length !== 1) err("must have exactly one `## Inputs` section");
+    if (heads.join("|") !== "Contract|Inputs|Process") {
+      err("top-level sections must be exactly `## Contract`, `## Inputs`, `## Process`, in that order; use `###` for subsections");
+    }
     for (const h of heads) {
       if (FOLDED_SECTIONS.includes(h)) err(`has a \`## ${h}\` section. That belongs in the contract now`);
     }
@@ -194,9 +203,6 @@ export function checkContracts(skills, byName, external = new Set(), { pending =
       if (missing.length) err(`\`params\` is missing ${missing.map((k) => `\`${k}\``).join(", ")}, which the Inputs table lists`);
       if (extra.length) err(`\`params\` has ${extra.map((k) => `\`${k}\``).join(", ")}, which the Inputs table does not list`);
     }
-
-    // **Process** says how: every skill that runs names its how-section that
-    if (!heads.includes("Process")) err("has no `## Process` section. The how-section of every skill that runs is named Process");
 
     // every pipeline skill lists the common inputs (see **Common inputs** in the protocol)
     if (PIPELINE_KINDS.includes(c.kind) && Array.isArray(c.params)) {
