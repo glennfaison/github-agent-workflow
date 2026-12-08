@@ -73,6 +73,13 @@ The workflow has five steps: Exploring, Triaging, Implementing, Shepherding, Rev
 
 **Dispatching.** Call the Skill tool with the item skill's name and give it three things: the item's URL, `write_log=false` (the group writes the log entry), and every key-value input of this run that the item skill also lists under `params` in its contract (for example `runner`, `unattended`, `trusted_authors`, `repo_guidance`, `pr_base_branch` and the lease TTLs). A sub-agent starts with none of this run's inputs, so anything it is not given falls back to its default. If your runner can start sub-agents, run each item as its own sub-agent, so context stays small and one failing item cannot affect the rest. Otherwise run the items one after another. Either way, collect each item's result.
 
+**Check what comes back.** A sub-agent can do nothing, invent work, or ignore an input, so the group does not take its word:
+
+- **The group runs the candidate query itself**, in its own context, and gives each sub-agent only an item URL. A sub-agent never selects work, and a list of candidates it returns is not used.
+- **A result counts only if it is exactly one of the item skill's `returns` lines.** An announcement, an empty reply or prose means the item was not dispatched: it does not count toward the batch, it is dispatched once more, and if it still returns no result it is logged as `#N failed: no result from the sub-agent`.
+- **Read a state change back before logging it.** When a result says a label or comment was written, read the item once and check that it is there. If it is not, log `#N failed: result not found on the item` and not the sub-agent's result line.
+- A sub-agent that writes a run-log entry although it was given `write_log=false` is noted under **Problems** with the `repo-state` tag.
+
 The steps are independent. Do not assume another step has run, will run, or is running.
 
 ### Calling other skills
