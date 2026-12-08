@@ -183,6 +183,17 @@ test('isIdleEntry and readableLogEntries', () => {
   assert.deepEqual(got, ['**Outcome:** 1 merged']);
 });
 
+test('isLastLogEntry: a retry of the entry the issue body names, without any comments', () => {
+  const e = (step, run) => `step: ${step}\nrun: ${run}\nrunner: kilo\n`;
+  const body = h.logIssueBody({ startedIso: '2026-11-30T04:25:10Z', rotatesIso: '2026-12-14T04:25:10Z', lastEntry: { at: '2026-12-07T23:26:38Z', step: 'Triaging', runId: '20261207T232638Z-kilo' } });
+  assert.equal(h.isLastLogEntry(body, e('Triaging', '20261207T232638Z-kilo')), true);
+  assert.equal(h.isLastLogEntry(body, e('Triaging', '20261207T000000Z-kilo')), false, 'another run');
+  assert.equal(h.isLastLogEntry(body, e('Reviewing', '20261207T232638Z-kilo')), false, 'another step');
+  assert.equal(h.isLastLogEntry(h.logIssueBody({ startedIso: 'a', rotatesIso: 'b' }), e('Triaging', 'R1')), false, 'none yet');
+  assert.equal(h.isLastLogEntry('old legacy body', e('Triaging', 'R1')), false);
+  assert.equal(h.isLastLogEntry(body, 'no header at all'), false);
+});
+
 test('touchLogIssueBody fills in a legacy body and names the entry', () => {
   const entry = h.formatLogComment({ step: 'Triaging', runId: 'R9', runner: 'k', outcome: 'x', at: new Date('2026-10-17T18:00:00Z') });
   const body = h.touchLogIssueBody({ body: 'old', createdAt: '2026-10-16T04:25:01Z' }, entry, 14);

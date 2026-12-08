@@ -448,6 +448,8 @@ log_run() {
   [ -f "$file" ] || { echo "log_run: no such file: $file" >&2; return 1; }
   n=$(log_issue) || return 1
   [ -n "$n" ] || { echo "log_run: no log issue" >&2; return 1; }
+  # A retry is nearly always of the last entry, and the issue body names it: no comments to read.
+  if [ "$(gh issue view "$n" --json body | node "$AGENT_HELPERS" log-is-last "$file")" = yes ]; then return 0; fi
   if [ "$(_log_has_entry "$n" "$file")" = yes ]; then return 0; fi
   entry=$(mktemp) || return 1
   if ! { node "$AGENT_HELPERS" log-stamp < "$file" > "$entry" && gh issue comment "$n" --body-file "$entry" >/dev/null; }; then

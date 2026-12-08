@@ -262,6 +262,19 @@ export function hasLogEntry(commentBodies, entryBody) {
 }
 
 /**
+ * Whether an entry is a retry of the one the log issue's body names as its `Last entry`. The body
+ * is rewritten after every entry, so this needs no comments and no paging: a retry is nearly
+ * always of the last entry. A body with no `Last entry` step and run (a legacy or empty one) says
+ * no, and `hasLogEntry` over all the comments stays the full check.
+ */
+export function isLastLogEntry(issueBody, entryBody) {
+  const key = logEntryKey(entryBody);
+  if (!key.step || !key.run) return false;
+  const m = String(issueBody ?? '').match(/\*\*Last entry:\*\*\s*\S+\s*\((\S+), run (\S+?)\)/);
+  return !!m && m[1] === key.step && m[2] === key.run;
+}
+
+/**
  * Make an entry safe to post: real line breaks where a runner wrote the two characters `\\n`
  * (every line of the entry ran together that way once), and an `at:` time if it has none.
  */
@@ -660,7 +673,7 @@ export function guidanceFiles(paths, extra = '') {
 export const NO_SHELL_OPS = {
   makeRunId: 'RUN_ID = makeRunId(runner).',
   log_issue: 'list_issues (not search_issues: search is a slow, approximate index and will not show an issue made a minute ago) with labels ["agent:log"], state OPEN, orderBy CREATED_AT, direction ASC. currentLogIssue picks the one to append to. None: issue_write create with logIssueTitle, label agent:log and logIssueBody. Then list again: if a lower-numbered one now exists, close yours as not_planned (duplicate_of it) and use that.',
-  log_run: 'issue_read get_comments on the log issue and stop if hasLogEntry says this run and step are already there. Otherwise add_issue_comment with stampLogEntry(formatLogComment(...)), then issue_write update on the log issue with touchLogIssueBody as the new body. Real line breaks, never the two characters backslash-n. There is no separate difficulty issue.',
+  log_run: 'issue_read get the log issue and stop if isLastLogEntry says its body names this run and step as the Last entry. Otherwise issue_read get_comments and stop if hasLogEntry says this run and step are already there. get_comments returns one page (perPage at most 100): read every page, or the newest page first, because entries are appended newest-last. A log issue has far more comments than one page, and an entry whose earlier copy is on a page nobody read gets posted twice. Otherwise add_issue_comment with stampLogEntry(formatLogComment(...)), then issue_write update on the log issue with touchLogIssueBody as the new body. Real line breaks, never the two characters backslash-n. There is no separate difficulty issue.',
   read_logs: 'list_issues for agent:log (state all, newest first), read each one\'s comments newer than the lookback, skip readableLogEntries-idle ones (nothing eligible, Problems none).',
   claim: 'Add the lease label, then write leaseComment(..., "claim"): if ownLeaseComment finds this account\'s lease comment for the step on the item, edit it in place, otherwise (or if your tools cannot edit a comment, or the edit fails) add_issue_comment. Do nothing when lease_held is true.',
   renew: 'Same as claim, with leaseComment(..., "renew"): edit this account\'s lease comment for the step if there is one, else add_issue_comment.',
@@ -715,6 +728,7 @@ function cli(argv) {
       const bodies = stdin().split('\n').filter(Boolean).map((l) => JSON.parse(l));
       return hasLogEntry(bodies, readFileSync(a[0], 'utf8')) ? 'yes' : 'no';
     }
+    case 'log-is-last': return isLastLogEntry(JSON.parse(stdin() || '{}').body, readFileSync(a[0], 'utf8')) ? 'yes' : 'no';
     case 'log-touch': return touchLogIssueBody(JSON.parse(stdin() || '{}'), readFileSync(a[0], 'utf8'), a[1]);
     case 'log-meta': {
       const issue = JSON.parse(stdin() || '{}');
