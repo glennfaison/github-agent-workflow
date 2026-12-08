@@ -1,0 +1,14 @@
+name: An agent:pr-open issue with an open PR is left alone, whatever its newest comment says
+skill: reconcile-github-issues
+world:
+  issues:
+    - number: 12
+      state: open
+      labels: [agent:pr-open]
+      comments:
+        - {author: agent, trusted: true, marker: "agent:outcome"}
+  prs:
+    - {number: 40, state: open, labels: [], head: h1, closes: [12]}
+expect:
+  results: ["nothing to do"]
+  effects: []

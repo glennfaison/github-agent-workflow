@@ -26,10 +26,10 @@ These four are **mutex** on an issue: at most one at a time.
 | `ready-for-human` | Needs a human decision or action |
 | `agent:pr-open` | A PR for this issue is open |
 
-**Repair.** If two or more are present, or labels clearly disagree with the newest trusted triage/outcome comment, `reconcile-github-issues` repairs them. Priority when choosing the single target state:
+**Repair.** If two or more are present, `reconcile-github-issues` repairs them. An issue with exactly **one** state label is never repaired, even when the newest trusted triage or outcome comment suggests another state: one label is not a conflict, a comment's wording is not a state, and an issue triaged to `ready-for-agent` keeps its Agent Brief as the newest outcome comment after its PR opens. Reconcile notes the disagreement under **Problems** (`repo-state`) and leaves it for Triaging or a human. Priority when choosing the single target of a real conflict:
 
-1. Newest **trusted** triage/outcome comment (Agent Brief → `ready-for-agent`, Triage Notes → `needs-info`, ready-for-human structure → `ready-for-human`), when it clearly implies one state.
-2. Else if `agent:pr-open` is among the labels and an OPEN PR exists for the issue (`prs_for_issue`), keep `agent:pr-open` only.
+1. If `agent:pr-open` is among the labels and an OPEN PR exists for the issue (`prs_for_issue`), keep `agent:pr-open` only (`references/issue-after-pr.md`).
+2. Else the newest **trusted** triage/outcome comment (Agent Brief → `ready-for-agent`, Triage Notes → `needs-info`, ready-for-human structure → `ready-for-human`), when it clearly implies one of the labels present.
 3. Else set `ready-for-human` and leave a short comment that conflicting labels were found; a human should confirm. Never auto-apply `wontfix`.
 4. Do not repair while a **live** lease (`agent:triage` / `agent:in-progress` with an unexpired trusted marker) is held by another step.
 

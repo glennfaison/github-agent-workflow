@@ -1,0 +1,15 @@
+name: With an open PR, agent:pr-open wins over an Agent Brief that says ready-for-agent
+skill: reconcile-github-issues
+world:
+  issues:
+    - number: 12
+      state: open
+      labels: [agent:pr-open, ready-for-agent]
+      comments:
+        - {author: agent, trusted: true, marker: "agent:outcome"}
+  prs:
+    - {number: 40, state: open, labels: [], head: h1, closes: [12]}
+expect:
+  results: ["#12 repaired: agent:pr-open and ready-for-agent to agent:pr-open"]
+  effects:
+    - {op: label_remove, target: "issue#12", label: ready-for-agent}

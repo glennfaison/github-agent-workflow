@@ -1,0 +1,12 @@
+name: One state label is never repaired from a comment, so a second run has nothing to do
+skill: reconcile-github-issues
+world:
+  issues:
+    - number: 12
+      state: open
+      labels: [needs-info]
+      comments:
+        - {author: agent, trusted: true, marker: "agent:outcome"}
+expect:
+  results: ["nothing to do"]
+  effects: []
